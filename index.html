@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive guide to Contango and Backwardation: carry vs scarcity, roll yield, ETFs, and equity index futures." />
+  <title>Contango &amp; Backwardation</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <header class="hero" id="hero">
+    <div class="container">
+      <h1>Contango = carry.<br>Backwardation = scarcity.</h1>
+      <p class="lead">An interactive guide to the shape of the futures curve, the cost of rolling, and why commodity ETFs can lag the spot price.</p>
+      <nav aria-label="Primary">
+        <a href="#definitions">Definitions</a>
+        <a href="#practical">Practical View</a>
+        <a href="#theoretical">Theoretical View</a>
+        <a href="#roll">Roll Yield</a>
+        <a href="#etf">ETFs</a>
+        <a href="#equity">Equity Indices</a>
+        <a href="#cheat">Cheat Sheet</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="definitions" class="section">
+      <div class="container">
+        <h2>Two Definitions</h2>
+        <p>Contango and backwardation are defined in two complementary ways.</p>
+        <div class="table-wrapper">
+          <table class="definitions-table" aria-label="Two definitions of contango and backwardation">
+            <thead>
+              <tr>
+                <th scope="col">Comparison</th>
+                <th scope="col">Contango</th>
+                <th scope="col">Backwardation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">F₀ vs S₀<br><span class="math">F_0 \gtrless S_0</span></th>
+                <td>F₀ &gt; S₀<br>(upward-sloping curve)</td>
+                <td>F₀ &lt; S₀<br>(downward-sloping curve)</td>
+              </tr>
+              <tr>
+                <th scope="row">F₀ vs E[S_T]<br><span class="math">F_0 \gtrless \mathbb{E}[S_T]</span></th>
+                <td>F₀ &gt; E[S_T]<br>(negative risk premium for longs)</td>
+                <td>F₀ &lt; E[S_T]<br>(positive risk premium for longs — Keynes–Hicks)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">The first is observable from market prices. The second is theoretical and concerns the risk premium.</p>
+      </div>
+    </section>
+
+    <section id="practical" class="section">
+      <div class="container">
+        <h2>Practical View — Cost of Carry</h2>
+        <p>For a storable commodity the no-arbitrage futures price is</p>
+        <div class="formula" data-katex="F_0 = S_0 \cdot e^{(r + u - y)T}"></div>
+        <p>where <em>r</em> is financing, <em>u</em> storage &amp; insurance, <em>y</em> convenience yield.</p>
+        <div class="widget" id="curve-explorer">
+          <h3>Curve Explorer</h3>
+          <div class="controls">
+            <label>S₀ <input type="range" id="s0" min="50" max="200" step="1" value="100" aria-label="Spot price S0"> <span id="s0-val"></span></label>
+            <label>r <input type="range" id="r" min="0" max="0.15" step="0.001" value="0.05" aria-label="Financing rate r"> <span id="r-val"></span></label>
+            <label>u <input type="range" id="u" min="0" max="0.10" step="0.001" value="0.02" aria-label="Storage rate u"> <span id="u-val"></span></label>
+            <label>y <input type="range" id="y" min="0" max="0.20" step="0.001" value="0.03" aria-label="Convenience yield y"> <span id="y-val"></span></label>
+            <label>T <input type="range" id="t" min="0.1" max="2" step="0.05" value="1" aria-label="Time to maturity T"> <span id="t-val"></span></label>
+          </div>
+          <div class="output">
+            <p>F₀ = <strong id="f0-out"></strong></p>
+            <p>Regime: <span id="regime-badge" class="badge"></span></p>
+            <canvas id="curve-chart" aria-label="Futures curve chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="theoretical" class="section">
+      <div class="container">
+        <h2>Theoretical View — Convergence &amp; Risk Premium</h2>
+        <p>At expiration the futures price must converge to the spot price. The difference between the expected future spot and the current futures price is the risk premium (Keynes–Hicks theory of normal backwardation).</p>
+        <div class="widget" id="convergence-widget">
+          <h3>Convergence Chart</h3>
+          <div class="controls">
+            <label>F₀ <input type="range" id="conv-f0" min="80" max="120" step="1" value="105" aria-label="Initial futures price"> <span id="conv-f0-val"></span></label>
+            <label>E[S_T] <input type="range" id="conv-est" min="80" max="120" step="1" value="110" aria-label="Expected spot at maturity"> <span id="conv-est-val"></span></label>
+            <label>T (years) <input type="range" id="conv-t" min="0.25" max="2" step="0.05" value="1" aria-label="Time to maturity"> <span id="conv-t-val"></span></label>
+          </div>
+          <p>Risk premium E[S_T] − F₀ = <strong id="rp-out"></strong></p>
+          <canvas id="convergence-chart" aria-label="Convergence chart showing futures drifting to expected spot with risk premium shaded"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="roll" class="section">
+      <div class="container">
+        <h2>Roll Yield</h2>
+        <p>To maintain exposure a long futures position must sell the near contract and buy the far contract.</p>
+        <div class="formula" data-katex="\text{roll yield} = \frac{F_{\text{near}} - F_{\text{far}}}{F_{\text{far}}}"></div>
+        <div class="formula" data-katex="\text{annualized} = \frac{\ln(F_{\text{near}} / F_{\text{far}})}{\Delta t}"></div>
+        <p>Total return ≈ spot return + roll yield + collateral yield.</p>
+        <div class="widget" id="roll-simulator">
+          <h3>Roll Yield Simulator</h3>
+          <div class="controls">
+            <label>F_near <input type="range" id="f-near" min="80" max="120" step="0.5" value="100" aria-label="Near futures price"> <span id="f-near-val"></span></label>
+            <label>F_far <input type="range" id="f-far" min="80" max="130" step="0.5" value="105" aria-label="Far futures price"> <span id="f-far-val"></span></label>
+            <label>Δt (years) <input type="range" id="delta-t" min="0.05" max="0.5" step="0.01" value="0.0833" aria-label="Time between contracts"> <span id="delta-t-val"></span></label>
+            <label>Spot return <input type="range" id="spot-ret" min="-0.1" max="0.1" step="0.001" value="0" aria-label="Spot return"> <span id="spot-ret-val"></span></label>
+            <label>Collateral <input type="range" id="collat" min="0" max="0.08" step="0.001" value="0.04" aria-label="Collateral yield"> <span id="collat-val"></span></label>
+          </div>
+          <div class="output">
+            <p>Roll yield: <strong id="ry-out"></strong></p>
+            <p>Annualized roll: <strong id="ary-out"></strong></p>
+            <p>Total return: <strong id="tr-out"></strong></p>
+          </div>
+        </div>
+        <div class="worked-example">
+          <h3>Worked Example</h3>
+          <p>Near contract at 100, far contract at 105:</p>
+          <p id="worked-ry"></p>
+          <p class="note">≈ −4.76% per month. In persistent contango this compounds into a large drag.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="etf" class="section">
+      <div class="container">
+        <h2>Commodity ETFs in Persistent Contango</h2>
+        <p>Funds such as USO (oil) and UNG (natural gas) hold near-month futures and roll them forward. When the curve is in contango they repeatedly sell low and buy high, generating negative roll yield. Over years this can cause the ETF to decline even while the spot commodity rises.</p>
+        <p>Natural gas in particular has historically exhibited steep contango because of high storage costs relative to convenience yield, making long-term holding of UNG especially costly.</p>
+      </div>
+    </section>
+
+    <section id="equity" class="section">
+      <div class="container">
+        <h2>Equity Index Futures</h2>
+        <p>Storage cost is zero. Dividends act as a carry offset. The formula simplifies to</p>
+        <div class="formula" data-katex="F_0 = S_0 \cdot e^{(r - q)T}"></div>
+        <p>Contango occurs when the financing rate exceeds the dividend yield (r &gt; q). Backwardation when dividends dominate.</p>
+        <div class="widget" id="equity-panel">
+          <h3>Equity Index Panel</h3>
+          <div class="controls">
+            <label>S₀ <input type="range" id="eq-s0" min="3000" max="6000" step="10" value="4500" aria-label="Index level"> <span id="eq-s0-val"></span></label>
+            <label>r <input type="range" id="eq-r" min="0" max="0.08" step="0.001" value="0.045" aria-label="Interest rate"> <span id="eq-r-val"></span></label>
+            <label>q <input type="range" id="eq-q" min="0" max="0.04" step="0.001" value="0.015" aria-label="Dividend yield"> <span id="eq-q-val"></span></label>
+            <label>T <input type="range" id="eq-t" min="0.1" max="1" step="0.05" value="0.25" aria-label="Time to maturity"> <span id="eq-t-val"></span></label>
+          </div>
+          <p>F₀ = <strong id="eq-f0"></strong></p>
+          <p>Regime: <span id="eq-regime" class="badge"></span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="cheat" class="section printable">
+      <div class="container">
+        <h2>Cheat Sheet</h2>
+        <div class="table-wrapper">
+          <table aria-label="Contango and backwardation cheat sheet">
+            <thead>
+              <tr>
+                <th>Concept</th>
+                <th>Contango</th>
+                <th>Backwardation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Curve shape</td>
+                <td>Upward</td>
+                <td>Downward</td>
+              </tr>
+              <tr>
+                <td>F₀ vs S₀</td>
+                <td>F₀ &gt; S₀</td>
+                <td>F₀ &lt; S₀</td>
+              </tr>
+              <tr>
+                <td>Driver</td>
+                <td>Carry (r + u &gt; y)</td>
+                <td>Scarcity (y &gt; r + u)</td>
+              </tr>
+              <tr>
+                <td>Roll yield (long)</td>
+                <td>Negative</td>
+                <td>Positive</td>
+              </tr>
+              <tr>
+                <td>Risk premium (long)</td>
+                <td>Often negative</td>
+                <td>Positive (Keynes–Hicks)</td>
+              </tr>
+              <tr>
+                <td>Equity case</td>
+                <td>r &gt; q</td>
+                <td>q &gt; r</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><button type="button" id="print-btn" class="btn">Print cheat sheet</button></p>
+      </div>
+    </section>
+
+    <section id="quiz" class="section">
+      <div class="container">
+        <h2>5-Question Quiz</h2>
+        <form id="quiz-form">
+          <fieldset>
+            <legend>1. In contango, a long futures position that rolls forward experiences:</legend>
+            <label><input type="radio" name="q1" value="pos"> Positive roll yield</label>
+            <label><input type="radio" name="q1" value="neg"> Negative roll yield</label>
+            <label><input type="radio" name="q1" value="zero"> Zero roll yield</label>
+          </fieldset>
+          <fieldset>
+            <legend>2. The practical formula for a commodity futures price is:</legend>
+            <label><input type="radio" name="q2" value="a"> F₀ = S₀ · e^{(r+u−y)T}</label>
+            <label><input type="radio" name="q2" value="b"> F₀ = S₀ · e^{(r−y)T}</label>
+            <label><input type="radio" name="q2" value="c"> F₀ = S₀ + r + u − y</label>
+          </fieldset>
+          <fieldset>
+            <legend>3. Keynes–Hicks normal backwardation refers to:</legend>
+            <label><input type="radio" name="q3" value="a"> F₀ &gt; S₀</label>
+            <label><input type="radio" name="q3" value="b"> F₀ &lt; E[S_T]</label>
+            <label><input type="radio" name="q3" value="c"> F₀ = S₀</label>
+          </fieldset>
+          <fieldset>
+            <legend>4. For equity index futures, contango occurs when:</legend>
+            <label><input type="radio" name="q4" value="a"> r &gt; q</label>
+            <label><input type="radio" name="q4" value="b"> q &gt; r</label>
+            <label><input type="radio" name="q4" value="c"> storage &gt; 0</label>
+          </fieldset>
+          <fieldset>
+            <legend>5. Rolling from 100 to 105 produces a monthly roll yield of approximately:</legend>
+            <label><input type="radio" name="q5" value="a"> +5%</label>
+            <label><input type="radio" name="q5" value="b"> −4.76%</label>
+            <label><input type="radio" name="q5" value="c"> −5%</label>
+          </fieldset>
+          <button type="submit" class="btn">Check answers</button>
+        </form>
+        <p id="quiz-result" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Built By <strong>Prakhar Gupta</strong></p>
+      <p>
+        <a href="mailto:bestofprakhar@gmail.com">bestofprakhar@gmail.com</a> ·
+        <a href="https://www.linkedin.com/in/prakhar-gupta-5b7250372/" target="_blank" rel="noopener">LinkedIn</a> ·
+        <a href="https://x.com/PrakharQuant" target="_blank" rel="noopener">Twitter / X</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

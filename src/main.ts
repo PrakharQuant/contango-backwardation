@@ -27,11 +27,12 @@ function renderKatex() {
       throwOnError: false,
     });
   }
-  // Also render data-katex attributes
-  document.querySelectorAll('.formula[data-katex]').forEach((el) => {
+  // Render all elements with data-katex (block formulas and inline math)
+  document.querySelectorAll('[data-katex]').forEach((el) => {
     const tex = el.getAttribute('data-katex') || '';
+    const displayMode = el.classList.contains('formula');
     if ((window as any).katex) {
-      (window as any).katex.render(tex, el, { displayMode: true, throwOnError: false });
+      (window as any).katex.render(tex, el, { displayMode, throwOnError: false });
     }
   });
 }
